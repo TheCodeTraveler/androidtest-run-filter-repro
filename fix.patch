@@ -1,0 +1,29 @@
+--- a/TestInstrumentation.cs
++++ b/TestInstrumentation.cs
+@@ -11,12 +11,16 @@
+ [Instrumentation(Name = "com.companyname.Repro.TestInstrumentation")]
+ public class TestInstrumentation : Instrumentation
+ {
++    string[] _testArguments = [];
++
+     protected TestInstrumentation(IntPtr handle, JniHandleOwnership ownership)
+         : base(handle, ownership) { }
+ 
+     public override void OnCreate(Bundle? arguments)
+     {
+         base.OnCreate(arguments);
++        // The arguments after `dotnet run --` arrive in one extra, joined with spaces.
++        _testArguments = arguments?.GetString("args")?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
+         Start();
+     }
+ 
+@@ -32,7 +36,8 @@
+             var resultsPath = Path.Combine(writeablePath, "TestResults");
+             var builder = await TestApplication.CreateBuilderAsync([
+                 "--results-directory", resultsPath,
+-                "--report-trx"
++                "--report-trx",
++                .. _testArguments
+             ]);
+             builder.AddMSTest(() => [GetType().Assembly]);
+             builder.AddTrxReportProvider();
