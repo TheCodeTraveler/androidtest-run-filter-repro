@@ -3,7 +3,7 @@
 `dotnet run` passes the arguments after `--` to the instrumentation, but the template's `TestInstrumentation` doesn't read them.
 So a filter has no effect, and nothing says so.
 
-Issue: (link follows)
+Issue: https://github.com/dotnet/android/issues/14365
 
 ## Run it
 
